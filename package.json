@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "export:contract": "node scripts/export-contract.mjs",
     "preview": "vite preview"
   },
   "devDependencies": {

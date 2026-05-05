@@ -267,10 +267,10 @@ export const foundryFixtureData: LogicDataSet = {
         },
         {
           tagId: 'area_control',
-          strength: 'secondary',
+          strength: 'support_only',
           requiredFacilityIds: ['shared_war_factory'],
           requiredUpgradeItemIds: [],
-          notes: 'Splash pressure can help with dense lanes but should be reviewed.',
+          notes: 'Splash pressure can help with dense lanes but stays review context for alpha.',
         },
       ],
       routeConstraints: ['Route must be able to field its artillery variant.'],
