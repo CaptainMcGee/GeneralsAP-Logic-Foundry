@@ -5,10 +5,17 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "generate:catalog": "node scripts/generate-catalog.mjs",
+    "validate:source": "node scripts/validate-authored-source.mjs",
+    "save:source": "node scripts/save-authored-source.mjs",
     "build": "tsc && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:ui": "playwright test",
+    "test:ui:headed": "playwright test --headed",
+    "signoff": "npm run validate:source && npm run build && npm run test:ui"
   },
   "devDependencies": {
+    "@playwright/test": "^1.59.1",
     "typescript": "^5.7.0",
     "vite": "^6.0.0"
   }

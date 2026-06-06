@@ -1,38 +1,64 @@
-export type SchemaVersion = 1;
+export type SchemaVersion = 2;
 
-export type LogicScopeKind =
-  | 'global'
-  | 'shared'
-  | 'faction'
-  | 'general'
-  | 'route'
-  | 'yaml_mode_dependent';
+export type Faction = 'USA' | 'China' | 'GLA';
+export type ClusterTier = 'easy' | 'medium' | 'hard';
+export type ClusterGate = 'none' | 'mission_hold' | 'mission_win' | 'mission_defeat' | 'special';
+export type EnemyClusterRole = 'core' | 'support' | 'special' | 'boss' | 'utility';
+export type PlayerUnitKind = 'infantry' | 'vehicle' | 'aircraft' | 'structure' | 'upgrade' | 'power' | 'other';
+export type PlayerUnitCategory =
+  | 'rifle_infantry'
+  | 'rocket_infantry'
+  | 'misc_infantry'
+  | 'light_vehicle'
+  | 'tank'
+  | 'anti_air_vehicle'
+  | 'artillery'
+  | 'aircraft'
+  | 'misc_vehicle';
+export type ValidationSeverity = 'blocker' | 'warning' | 'info';
+export type RouteYamlMode = 'faction_shared' | 'general_specific' | 'abstract_shared';
 
-export interface LogicScope {
-  kind: LogicScopeKind;
-  factions?: string[];
-  generals?: string[];
-  yamlModes?: string[];
-  routeNotes?: string;
+export interface RouteScope {
+  id: string;
+  label: string;
+  faction?: Faction;
+  general?: string;
+  yamlMode: RouteYamlMode;
 }
 
-export type WeaknessCategory =
-  | 'combat'
-  | 'detection'
-  | 'special'
-  | 'experimental'
-  | 'deprecated';
+export interface RouteModeDefinition {
+  id: RouteYamlMode;
+  label: string;
+  description: string;
+  apWorldOptionNames: string[];
+  validationMode: 'static_authoring_check' | 'export_only';
+  designNotes: string;
+  schemaVersion: SchemaVersion;
+}
 
-export interface WeaknessTag {
+export interface ClusterWeaknessTag {
   id: string;
   label: string;
   shortLabel: string;
   description: string;
-  category: WeaknessCategory;
   icon: string;
   color: string;
   examples: string[];
   antiExamples: string[];
+  designNotes: string;
+  comboRule?: {
+    mode: 'direct_or_all';
+    requiredWeaknessTagIds: string[];
+    notes: string;
+  };
+  schemaVersion: SchemaVersion;
+}
+
+export interface MissionConditionTag {
+  id: string;
+  label: string;
+  description: string;
+  examples: string[];
   designNotes: string;
   schemaVersion: SchemaVersion;
 }
@@ -40,121 +66,77 @@ export interface WeaknessTag {
 export interface ProductionFacility {
   id: string;
   label: string;
-  scope: LogicScope;
+  faction?: Faction;
+  general?: string;
   parentFacilityIds: string[];
   requiredItemIds: string[];
-  unlocksUnitItemIds: string[];
   designNotes: string;
   sourceRefs: string[];
   schemaVersion: SchemaVersion;
-}
-
-export type PlayerUnitKind =
-  | 'unit'
-  | 'production_facility'
-  | 'upgrade'
-  | 'general_power'
-  | 'economy'
-  | 'buff'
-  | 'special'
-  | 'mission_unlock';
-
-export type WeaknessStrength =
-  | 'primary'
-  | 'secondary'
-  | 'conditional'
-  | 'support_only';
-
-export interface SatisfiedWeakness {
-  tagId: string;
-  strength: WeaknessStrength;
-  requiredFacilityIds: string[];
-  requiredUpgradeItemIds: string[];
-  conditionText?: string;
-  notes?: string;
-}
-
-export interface PlayerUnitItem {
-  id: string;
-  label: string;
-  kind: PlayerUnitKind;
-  scope: LogicScope;
-  requiredFacilityIds: string[];
-  requiredItemIds: string[];
-  requiredUpgradeItemIds: string[];
-  satisfiesWeaknesses: SatisfiedWeakness[];
-  economyValue?: string;
-  buffValue?: string;
-  routeConstraints: string[];
-  designNotes: string;
-  sourceRefs: string[];
-  schemaVersion: SchemaVersion;
-}
-
-export type EnemyDefaultRole =
-  | 'core'
-  | 'support'
-  | 'special'
-  | 'boss'
-  | 'utility';
-
-export type DefaultRoleWeight =
-  | 'primary'
-  | 'secondary'
-  | 'rare'
-  | 'contextual';
-
-export interface DefaultWeaknessProfileEntry {
-  tagId: string;
-  defaultRoleWeight: DefaultRoleWeight;
-  deriveFromCore: boolean;
-  deriveFromSupport: boolean;
-  notes: string;
 }
 
 export interface EnemySpawnableUnit {
   id: string;
   label: string;
-  faction: string;
+  faction: Faction;
   general?: string;
   sourceMetadata: string;
-  defaultRole: EnemyDefaultRole;
-  defaultWeaknessProfile: DefaultWeaknessProfileEntry[];
-  hasStealth: boolean;
-  requiresDetectionTagExplicitly: boolean;
+  engineTemplateIds: string[];
+  variantPolicy: 'all_equivalent_variants' | 'exception_variant' | 'base_only';
+  variantNotes: string;
+  spawnPools: ClusterTier[];
+  defaultRole: EnemyClusterRole;
+  clusterWeaknessTagIds: string[];
   traits: string[];
   designNotes: string;
   sourceRefs: string[];
   schemaVersion: SchemaVersion;
 }
 
-export type ClusterTier = 'easy' | 'medium' | 'hard';
-export type ClusterGate =
-  | 'none'
-  | 'mission_hold'
-  | 'mission_win'
-  | 'mission_defeat'
-  | 'special';
+export interface PlayerUnitGroup {
+  id: string;
+  label: string;
+  description: string;
+  coveredWeaknessTagIds: string[];
+  unitIds: string[];
+  designNotes: string;
+  sourceRefs: string[];
+  schemaVersion: SchemaVersion;
+}
+
+export interface IndividualPlayerUnit {
+  id: string;
+  displayName: string;
+  faction: Faction;
+  general?: string;
+  kind: PlayerUnitKind;
+  category: PlayerUnitCategory;
+  gameCodeLabels: string[];
+  sourceUnlockGroupIds: string[];
+  productionFacilityIds: string[];
+  requiredItemIds: string[];
+  unitGroupIds: string[];
+  designNotes: string;
+  sourceRefs: string[];
+  schemaVersion: SchemaVersion;
+}
 
 export interface ClusterEnemyUnit {
   enemyUnitId: string;
   count: number;
-  role: EnemyDefaultRole;
+  role: EnemyClusterRole;
   notes: string;
 }
 
-export type DerivedWeaknessSource = 'mechanical_cluster_derivation';
+export type DerivedWeaknessSource = 'enemy_unit_cluster_weakness';
+export type DerivedRecommendation = 'suggest_require' | 'suggest_warn_only';
 export type DerivedConfidence = 'high' | 'medium' | 'low';
-export type DerivedRecommendation =
-  | 'suggest_require'
-  | 'suggest_warn_only'
-  | 'suggest_ignore';
 
 export interface DerivedWeakness {
   tagId: string;
   source: DerivedWeaknessSource;
   derivedFromEnemyUnitIds: string[];
-  sourceRoles: EnemyDefaultRole[];
+  sourceRoles: EnemyClusterRole[];
   confidence: DerivedConfidence;
   recommendation: DerivedRecommendation;
   reason: string;
@@ -196,52 +178,65 @@ export interface ClusterDefinition {
   enemyUnits: ClusterEnemyUnit[];
   derivedWeaknesses: DerivedWeakness[];
   authoredRequirements: AuthoredClusterRequirements;
-  missionRequirementIds: string[];
+  missionConditionIds: string[];
   reviewState: 'draft' | 'needs_review' | 'reviewed' | 'locked';
   designNotes: string;
   schemaVersion: SchemaVersion;
 }
 
-export type MissionSpecialKind =
-  | 'hold'
-  | 'win'
-  | 'defeat'
-  | 'detection'
-  | 'economy_floor'
-  | 'production_floor'
-  | 'general_power'
-  | 'specific_item'
-  | 'manual_exception'
-  | 'route_exception';
-
-export interface MissionSpecialRequirement {
+export interface MissionDefinition {
   id: string;
-  missionId: string;
-  label: string;
-  kind: MissionSpecialKind;
-  appliesTo: LogicScope;
-  requiredItemIds: string[];
-  requiredFacilityIds: string[];
-  requiredWeaknessTagIds: string[];
-  requiredGeneralPowerIds: string[];
-  economyFloor?: 'none' | 'low' | 'medium' | 'high';
-  rationale: string;
+  mapKey: string;
+  displayName: string;
+  engineMapName: string;
+  mapSlot: number;
+  missionVictoryRuntimeKey: string;
+  missionVictoryLocationId: number;
+  victoryMedalItemName?: string;
+  victoryMedalItemId?: number;
+  isBoss: boolean;
+  holdConditionIds: string[];
+  winConditionIds: string[];
   designNotes: string;
   schemaVersion: SchemaVersion;
 }
 
-export type ValidationSeverity = 'blocker' | 'warning' | 'info';
+export interface MissionLogicStub {
+  id: string;
+  missionId: string;
+  label: string;
+  holdConditionIds: string[];
+  winConditionIds: string[];
+  notes: string;
+  schemaVersion: SchemaVersion;
+}
+
+export interface WorldGoalDefinition {
+  id: string;
+  label: string;
+  requiredMedalItemNames: string[];
+  bossMissionId: string;
+  finalVictoryEventName: string;
+  designNotes: string;
+  schemaVersion: SchemaVersion;
+}
 
 export interface ValidationWarning {
   id: string;
   severity: ValidationSeverity;
   entityType:
-    | 'weakness_tag'
+    | 'cluster_weakness'
+    | 'mission_condition'
     | 'production_facility'
-    | 'player_item'
     | 'enemy_spawnable'
+    | 'player_unit_group'
+    | 'player_unit'
     | 'cluster'
-    | 'mission_requirement';
+    | 'mission_logic'
+    | 'mission'
+    | 'world_goal'
+    | 'ap_contract'
+    | 'route_scope';
   entityId: string;
   ruleId: string;
   message: string;
@@ -254,10 +249,15 @@ export interface ValidationWarning {
 
 export interface LogicDataSet {
   schemaVersion: SchemaVersion;
-  weaknessTags: WeaknessTag[];
+  routeModes: RouteModeDefinition[];
+  clusterWeaknessTags: ClusterWeaknessTag[];
+  missionConditionTags: MissionConditionTag[];
   productionFacilities: ProductionFacility[];
-  playerUnitItems: PlayerUnitItem[];
   enemySpawnableUnits: EnemySpawnableUnit[];
+  playerUnitGroups: PlayerUnitGroup[];
+  playerUnits: IndividualPlayerUnit[];
   clusters: ClusterDefinition[];
-  missionSpecialRequirements: MissionSpecialRequirement[];
+  missions: MissionDefinition[];
+  missionLogicStubs: MissionLogicStub[];
+  worldGoal: WorldGoalDefinition;
 }
